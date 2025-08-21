@@ -91,24 +91,54 @@ def debug_sheets():
                 'error': str(e)
             }
         
-        try:
-            hero_icons = sheets_api.get_hero_icons()
-            api_results['hero_icons'] = {
-                'count': len(hero_icons) if hero_icons else 0,
-                'sample': dict(list(hero_icons.items())[:3]) if hero_icons else None,
-                'error': None
-            }
-        except Exception as e:
-            api_results['hero_icons'] = {
-                'count': 0,
-                'sample': None,
-                'error': str(e)
-            }
-        
         return jsonify({
             'success': True,
             'direct_urls': results,
             'api_results': api_results
+        })
+        
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@main_bp.route('/api/debug/heroes')
+def debug_heroes():
+    """Debug heroes data and icon URLs"""
+    try:
+        heroes = sheets_api.get_heroes_data()
+        
+        # Analyze hero icon data
+        icon_stats = {
+            'total_heroes': len(heroes),
+            'heroes_with_icons': 0,
+            'heroes_without_icons': 0,
+            'sample_heroes_with_icons': [],
+            'sample_heroes_without_icons': []
+        }
+        
+        for hero in heroes[:10]:  # Check first 10 heroes
+            has_icon = bool(hero.get('Icon', '').strip())
+            if has_icon:
+                icon_stats['heroes_with_icons'] += 1
+                icon_stats['sample_heroes_with_icons'].append({
+                    'name': hero.get('Name', 'Unknown'),
+                    'icon_url': hero.get('Icon', ''),
+                    'role': hero.get('Role', 'Unknown')
+                })
+            else:
+                icon_stats['heroes_without_icons'] += 1
+                icon_stats['sample_heroes_without_icons'].append({
+                    'name': hero.get('Name', 'Unknown'),
+                    'role': hero.get('Role', 'Unknown'),
+                    'available_fields': list(hero.keys())
+                })
+        
+        return jsonify({
+            'success': True,
+            'icon_stats': icon_stats,
+            'first_hero_full_data': heroes[0] if heroes else None
         })
         
     except Exception as e:
@@ -159,24 +189,6 @@ def get_heroes():
         return jsonify({
             'success': False,
             'message': f'Error loading heroes: {str(e)}'
-        }), 500
-
-@main_bp.route('/api/data/heroes/icons')
-def get_heroes_icons():
-    """Get hero names and icon URLs for the picker interface"""
-    try:
-        heroes_with_icons = sheets_api.get_all_heroes_with_icons()
-        return jsonify({
-            'success': True,
-            'data': heroes_with_icons,
-            'count': len(heroes_with_icons)
-        })
-    except Exception as e:
-        print(f"Error in get_heroes_icons: {e}")
-        return jsonify({
-            'success': False,
-            'message': f'Error loading hero icons: {str(e)}',
-            'data': []
         }), 500
 
 @main_bp.route('/api/data/maps')

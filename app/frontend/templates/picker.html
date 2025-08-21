@@ -48,7 +48,7 @@
 
         <div class="row">
             <!-- Our Team (Left Side) -->
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="card bg-primary text-light h-100">
                     <div class="card-header text-center">
                         <h5>🛡️ Our Team (Team 1)</h5>
@@ -76,58 +76,90 @@
             </div>
 
             <!-- Center Area (Hero Selection) -->
-            <div class="col-md-6">
+            <div class="col-md-8">
                 <div class="card bg-dark text-light h-100">
                     <div class="card-header text-center">
                         <h5>🎯 Hero Selection</h5>
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <button type="button" class="btn btn-outline-warning" onclick="showSuggestions()">
-                                        💡 Suggestions
-                                    </button>
-                                    <button type="button" class="btn btn-outline-info" onclick="showAllHeroes()">
-                                        📋 All Heroes
-                                    </button>
-                                    <button type="button" class="btn btn-outline-danger" id="undo-btn" onclick="undoAction()">
-                                        ⏪ Undo
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <small class="text-muted" id="hero-count-display">Loading heroes...</small>
-                            </div>
-                        </div>
                     </div>
                     <div class="card-body">
-                        <!-- Hero Search -->
-                        <div class="mb-3">
-                            <input type="text" id="hero-search" class="form-control" placeholder="Search heroes...">
-                        </div>
-                        
-                        <!-- Role Filter -->
-                        <div class="mb-3">
-                            <select id="role-filter" class="form-select">
-                                <option value="">All Roles</option>
-                                <option value="Tank">Tank</option>
-                                <option value="Bruiser">Bruiser</option>
-                                <option value="Healer">Healer</option>
-                                <option value="Support">Support</option>
-                                <option value="Melee Assassin">Melee Assassin</option>
-                                <option value="Ranged Assassin">Ranged Assassin</option>
-                            </select>
-                        </div>
-                        
-                        <!-- Hero Grid -->
-                        <div id="hero-grid" class="hero-grid">
-                            <!-- Heroes will be loaded here -->
+                        <!-- Role-Based Hero Selection -->
+                        <div class="role-columns-container">
+                            <div class="role-column" data-role="Tank">
+                                <div class="role-header">
+                                    <span class="role-icon">🛡️</span>
+                                    <span class="role-name">Tank</span>
+                                </div>
+                                <div class="role-heroes" id="tank-heroes">
+                                    <!-- Tank heroes will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <div class="role-column" data-role="Bruiser">
+                                <div class="role-header">
+                                    <span class="role-icon">🥊</span>
+                                    <span class="role-name">Bruiser</span>
+                                </div>
+                                <div class="role-heroes" id="bruiser-heroes">
+                                    <!-- Bruiser heroes will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <div class="role-column" data-role="Melee Assassin">
+                                <div class="role-header">
+                                    <span class="role-icon">🗡️</span>
+                                    <span class="role-name">Melee</span>
+                                </div>
+                                <div class="role-heroes" id="melee-assassin-heroes">
+                                    <!-- Melee Assassin heroes will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <div class="role-column" data-role="Ranged Mage">
+                                <div class="role-header">
+                                    <span class="role-icon">🧙‍♂️</span>
+                                    <span class="role-name">R.Mage</span>
+                                </div>
+                                <div class="role-heroes" id="ranged-mage-heroes">
+                                    <!-- Ranged Mage heroes will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <div class="role-column" data-role="Ranged AA">
+                                <div class="role-header">
+                                    <span class="role-icon">🏹</span>
+                                    <span class="role-name">R.AA</span>
+                                </div>
+                                <div class="role-heroes" id="ranged-aa-heroes">
+                                    <!-- Ranged AA heroes will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <div class="role-column" data-role="Healer">
+                                <div class="role-header">
+                                    <span class="role-icon">❤️‍🩹</span>
+                                    <span class="role-name">Healer</span>
+                                </div>
+                                <div class="role-heroes" id="healer-heroes">
+                                    <!-- Healer heroes will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <div class="role-column" data-role="Support">
+                                <div class="role-header">
+                                    <span class="role-icon">🛠️</span>
+                                    <span class="role-name">Support</span>
+                                </div>
+                                <div class="role-heroes" id="support-heroes">
+                                    <!-- Support heroes will be loaded here -->
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Enemy Team (Right Side) -->
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="card bg-danger text-light h-100">
                     <div class="card-header text-center">
                         <h5>⚔️ Enemy Team (Team 2)</h5>
