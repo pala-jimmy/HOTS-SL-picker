@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Hero Picker - HOTS SL Picker{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Game Setup -->
+    <div id="game-setup" class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark text-light border-primary">
+                <div class="card-body">
+                    <h4 class="card-title text-primary mb-3">🎮 Game Setup</h4>
+                    <div class="row align-items-end">
+                        <div class="col-md-4">
+                            <label for="map-select" class="form-label">Select Map</label>
+                            <select id="map-select" class="form-select">
+                                <option value="">Loading maps...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="first-pick" class="form-label">First Pick Team</label>
+                            <select id="first-pick" class="form-select">
+                                <option value="true">Our Team (Team 1)</option>
+                                <option value="false">Enemy Team (Team 2)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button id="start-game" class="btn btn-success w-100">
+                                🚀 Start Game
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Interface -->
+    <div id="game-interface" class="d-none">
+        <!-- Current Action Display -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="alert alert-info text-center" id="current-action">
+                    <!-- Current action will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Our Team (Left Side) -->
+            <div class="col-md-3">
+                <div class="card bg-primary text-light h-100">
+                    <div class="card-header text-center">
+                        <h5>🛡️ Our Team (Team 1)</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Bans -->
+                        <h6 class="text-warning">Bans</h6>
+                        <div class="team-bans mb-3">
+                            <div class="hero-slot ban-slot" data-team="team1" data-slot="0">Ban 1</div>
+                            <div class="hero-slot ban-slot" data-team="team1" data-slot="1">Ban 2</div>
+                            <div class="hero-slot ban-slot" data-team="team1" data-slot="2">Ban 3</div>
+                        </div>
+                        
+                        <!-- Picks -->
+                        <h6 class="text-success">Picks</h6>
+                        <div class="team-picks">
+                            <div class="hero-slot pick-slot" data-team="team1" data-slot="0">Pick 1</div>
+                            <div class="hero-slot pick-slot" data-team="team1" data-slot="1">Pick 2</div>
+                            <div class="hero-slot pick-slot" data-team="team1" data-slot="2">Pick 3</div>
+                            <div class="hero-slot pick-slot" data-team="team1" data-slot="3">Pick 4</div>
+                            <div class="hero-slot pick-slot" data-team="team1" data-slot="4">Pick 5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Area (Hero Selection) -->
+            <div class="col-md-6">
+                <div class="card bg-dark text-light h-100">
+                    <div class="card-header text-center">
+                        <h5>🎯 Hero Selection</h5>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-warning" onclick="showSuggestions()">
+                                        💡 Suggestions
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info" onclick="showAllHeroes()">
+                                        📋 All Heroes
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" id="undo-btn" onclick="undoAction()">
+                                        ⏪ Undo
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <small class="text-muted" id="hero-count-display">Loading heroes...</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hero Search -->
+                        <div class="mb-3">
+                            <input type="text" id="hero-search" class="form-control" placeholder="Search heroes...">
+                        </div>
+                        
+                        <!-- Role Filter -->
+                        <div class="mb-3">
+                            <select id="role-filter" class="form-select">
+                                <option value="">All Roles</option>
+                                <option value="Tank">Tank</option>
+                                <option value="Bruiser">Bruiser</option>
+                                <option value="Healer">Healer</option>
+                                <option value="Support">Support</option>
+                                <option value="Melee Assassin">Melee Assassin</option>
+                                <option value="Ranged Assassin">Ranged Assassin</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Hero Grid -->
+                        <div id="hero-grid" class="hero-grid">
+                            <!-- Heroes will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enemy Team (Right Side) -->
+            <div class="col-md-3">
+                <div class="card bg-danger text-light h-100">
+                    <div class="card-header text-center">
+                        <h5>⚔️ Enemy Team (Team 2)</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Bans -->
+                        <h6 class="text-warning">Bans</h6>
+                        <div class="team-bans mb-3">
+                            <div class="hero-slot ban-slot" data-team="team2" data-slot="0">Ban 1</div>
+                            <div class="hero-slot ban-slot" data-team="team2" data-slot="1">Ban 2</div>
+                            <div class="hero-slot ban-slot" data-team="team2" data-slot="2">Ban 3</div>
+                        </div>
+                        
+                        <!-- Picks -->
+                        <h6 class="text-success">Picks</h6>
+                        <div class="team-picks">
+                            <div class="hero-slot pick-slot" data-team="team2" data-slot="0">Pick 1</div>
+                            <div class="hero-slot pick-slot" data-team="team2" data-slot="1">Pick 2</div>
+                            <div class="hero-slot pick-slot" data-team="team2" data-slot="2">Pick 3</div>
+                            <div class="hero-slot pick-slot" data-team="team2" data-slot="3">Pick 4</div>
+                            <div class="hero-slot pick-slot" data-team="team2" data-slot="4">Pick 5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/picker.js') }}"></script>
+<script>
+// Force populate maps on page load as backup
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        if (window.picker && window.picker.populateMapSelect) {
+            window.picker.populateMapSelect();
+        }
+    }, 1000);
+});
+</script>
+{% endblock %}

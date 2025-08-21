@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}HOTS SL Picker - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center py-5">
+        <h1 class="display-3 fw-bold text-primary mb-4">
+            <span class="text-warning">⚡</span> Heroes of the Storm
+        </h1>
+        <h2 class="display-5 text-secondary mb-4">Storm League Picker</h2>
+        <p class="lead mb-5">
+            Optimize your hero picks with data-driven suggestions.<br>
+            Analyze team synergies, map advantages, and counter picks in real-time.
+        </p>
+        
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8">
+                <div class="card bg-dark text-light border-warning">
+                    <div class="card-body">
+                        <h3 class="card-title text-warning">Features</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li>🗺️ Map-specific hero recommendations</li>
+                                    <li>🤝 Team synergy analysis</li>
+                                    <li>⚔️ Counter-pick suggestions</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li>⏪ Undo functionality</li>
+                                    <li>📊 Real-time scoring algorithm</li>
+                                    <li>💾 Personal preferences (with login)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+            <a href="{{ url_for('main.picker') }}" class="btn btn-warning btn-lg px-4 me-md-2">
+                🎯 Start Picking
+            </a>
+            <button class="btn btn-outline-primary btn-lg px-4" onclick="refreshData()">
+                🔄 Refresh Data
+            </button>
+        </div>
+        
+        <div class="mt-4">
+            <div id="data-status" class="alert alert-info d-none">
+                <!-- Data status will be shown here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">🎮 Quick Setup</h5>
+                    <p class="card-text">
+                        Select your map, choose first pick team, and start the picking phase.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-success">📈 Smart Suggestions</h5>
+                    <p class="card-text">
+                        Get intelligent hero recommendations based on current game state.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-warning">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-warning">👤 Personalization</h5>
+                    <p class="card-text">
+                        Save your favorite heroes and ban preferences with a free account.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function refreshData() {
+    const statusDiv = document.getElementById('data-status');
+    statusDiv.className = 'alert alert-info';
+    statusDiv.textContent = 'Refreshing data...';
+    statusDiv.classList.remove('d-none');
+    
+    try {
+        const response = await fetch('/api/data/refresh', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            statusDiv.className = 'alert alert-success';
+            statusDiv.innerHTML = `
+                ✅ Data refreshed successfully!<br>
+                Heroes: ${data.heroes_count} | Maps: ${data.maps_count}<br>
+                Last updated: ${new Date(data.last_updated).toLocaleString()}
+            `;
+        } else {
+            statusDiv.className = 'alert alert-danger';
+            statusDiv.textContent = `❌ ${data.message}`;
+        }
+    } catch (error) {
+        statusDiv.className = 'alert alert-danger';
+        statusDiv.textContent = `❌ Error: ${error.message}`;
+    }
+    
+    setTimeout(() => {
+        statusDiv.classList.add('d-none');
+    }, 5000);
+}
+</script>
+{% endblock %}
